@@ -311,6 +311,10 @@ When something breaks, check which ports are listening before reading any code.
   every element on 9 page states at desktop and phone width before and after:
   identical. Three unused rules were dropped (`.switcher-add`, `.section-head`,
   `.section-head p`).
+- **Git version control (2026-09-14).** Local repository on `main`. Commits are made
+  as Sarthak Mujumdar, set for this repository only (not the global git config). One
+  `.gitignore` at the root keeps out `node_modules/`, `.env` secrets (`.env.example`
+  is committed), build output and logs. No remote yet — nothing is pushed anywhere.
 
 ---
 
@@ -323,6 +327,5 @@ When something breaks, check which ports are listening before reading any code.
 - No "equity offered" on campaigns yet (planned; pledge type still undecided)
 - Two simultaneous "launch campaign" submits by one owner could both pass the
   one-live-campaign check (no transactions); the form disables its button while sending
-- No tests in the repo, though jest/supertest are installed
-- Not a git repository
+- No automated tests in the repo
 - No image upload — cover images are URLs only
