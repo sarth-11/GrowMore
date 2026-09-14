@@ -1,0 +1,152 @@
+/* Header: logo, Create startup button, account switcher and Log out */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Account switcher: one login, moving between personal view and each startup */
+.switcher {
+  position: relative;
+}
+
+.switcher summary {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  max-width: 240px;
+  padding: 0.35rem 2rem 0.35rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  line-height: 1.25;
+  cursor: pointer;
+  list-style: none;
+}
+
+.switcher summary::-webkit-details-marker {
+  display: none;
+}
+
+.switcher summary::after {
+  content: '▾';
+  position: absolute;
+  top: 50%;
+  right: 0.7rem;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+
+.switcher[open] summary {
+  border-color: var(--brand);
+}
+
+.switcher-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.switcher-name {
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.switcher-menu {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 20;
+  width: 280px;
+  max-width: calc(100vw - 2rem);
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 16px 36px rgba(28, 33, 25, 0.12);
+}
+
+.switcher-heading {
+  margin: 0.5rem 0.6rem 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.switcher-item {
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 0.6rem;
+  border-radius: 8px;
+}
+
+.switcher-item:hover {
+  background: var(--bg);
+}
+
+.switcher-item.is-current {
+  background: #eef7f1;
+}
+
+.switcher-item strong {
+  font-size: 0.9rem;
+}
+
+.switcher-item span {
+  overflow: hidden;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+.btn-create {
+  white-space: nowrap;
+}
+
+/* On phones the logo, Create startup, the switcher and Log out cannot sit on one
+   line, so the actions drop to a second row instead of overflowing sideways. */
+@media (max-width: 620px) {
+  .header {
+    flex-wrap: wrap;
+    row-gap: 0.6rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .btn-create,
+  .header-actions .btn-ghost {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .switcher summary {
+    min-width: 0;
+    max-width: 140px;
+  }
+}

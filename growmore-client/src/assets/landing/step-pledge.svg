@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="title">
+  <title id="title">A rupee coin dropping into a jar of coins, with a heart</title>
+  <defs>
+    <linearGradient id="coinTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbd77a"/>
+      <stop offset="1" stop-color="#e9ad45"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#1c2119" flood-opacity="0.12"/>
+    </filter>
+    <style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }</style>
+  </defs>
+
+  <rect width="240" height="150" rx="14" fill="#eef7f1"/>
+  <circle cx="30" cy="118" r="12" fill="#dcf0e3"/>
+  <circle cx="214" cy="118" r="10" fill="#f5e6c4"/>
+
+  <ellipse cx="104" cy="123" rx="14" ry="5" fill="#c98a2a"/>
+  <ellipse cx="104" cy="120" rx="14" ry="5" fill="url(#coinTop)"/>
+  <ellipse cx="136" cy="123" rx="14" ry="5" fill="#c98a2a"/>
+  <ellipse cx="136" cy="120" rx="14" ry="5" fill="url(#coinTop)"/>
+  <ellipse cx="120" cy="116" rx="14" ry="5" fill="#c98a2a"/>
+  <ellipse cx="120" cy="113" rx="14" ry="5" fill="url(#coinTop)"/>
+  <ellipse cx="110" cy="109" rx="14" ry="5" fill="#c98a2a"/>
+  <ellipse cx="110" cy="106" rx="14" ry="5" fill="url(#coinTop)"/>
+
+  <rect x="80" y="50" width="80" height="84" rx="18" fill="#ffffff" fill-opacity="0.45" stroke="#8fbf9f" stroke-width="3"/>
+  <path d="M92 64 V112" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+  <rect x="98" y="72" width="44" height="22" rx="5" fill="#ffffff"/>
+  <text x="120" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#2f7d4f">₹</text>
+
+  <rect x="88" y="38" width="64" height="14" rx="5" fill="#2f7d4f"/>
+  <rect x="108" y="43" width="24" height="4" rx="2" fill="#1b4a2e"/>
+
+  <path d="M100 8 V16 M140 8 V16" stroke="#9dc4ab" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="120" cy="20" r="11" fill="url(#coinTop)" stroke="#c98a2a" stroke-width="1.5"/>
+  <text x="120" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="#a8701d">₹</text>
+
+  <g filter="url(#shadow)">
+    <rect x="20" y="54" width="54" height="20" rx="10" fill="#ffffff"/>
+  </g>
+  <text x="47" y="67.5" text-anchor="middle" font-size="9" font-weight="700" fill="#245f3d">+₹1,000</text>
+
+  <path d="M186 70 C176 63 172 58 172 52 C172 47.5 175.5 44 180 44 C182.7 44 184.8 45.5 186 47.6 C187.2 45.5 189.3 44 192 44 C196.5 44 200 47.5 200 52 C200 58 196 63 186 70 Z" fill="#e8766a"/>
+</svg>

@@ -1,0 +1,13 @@
+/* Launch a campaign form */
+
+.skip-link {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.skip-link:hover {
+  color: var(--brand);
+}

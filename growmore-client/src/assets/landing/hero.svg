@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" role="img" aria-labelledby="title">
+  <title id="title">A seedling growing out of stacked coins beside a campaign progress card</title>
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6f3ea"/>
+      <stop offset="1" stop-color="#cde5d5"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6cbb88"/>
+      <stop offset="1" stop-color="#2f7d4f"/>
+    </linearGradient>
+    <linearGradient id="leafDark" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4fa06d"/>
+      <stop offset="1" stop-color="#245f3d"/>
+    </linearGradient>
+    <linearGradient id="coinTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbd77a"/>
+      <stop offset="1" stop-color="#e9ad45"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1c2119" flood-opacity="0.13"/>
+    </filter>
+    <g id="coin">
+      <ellipse cx="0" cy="10" rx="30" ry="9" fill="#c98a2a"/>
+      <rect x="-30" y="0" width="60" height="10" fill="#dc9d3a"/>
+      <ellipse cx="0" cy="0" rx="30" ry="9" fill="url(#coinTop)" stroke="#c98a2a" stroke-width="1.5"/>
+    </g>
+    <style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }</style>
+  </defs>
+
+  <circle cx="255" cy="228" r="196" fill="url(#backdrop)"/>
+  <circle cx="452" cy="86" r="30" fill="#dcf0e3"/>
+  <circle cx="62" cy="338" r="20" fill="#f5e6c4"/>
+
+  <ellipse cx="240" cy="388" rx="160" ry="16" fill="#b5d5bf"/>
+
+  <use href="#coin" x="160" y="368"/>
+  <use href="#coin" x="160" y="358"/>
+  <use href="#coin" x="160" y="348"/>
+  <use href="#coin" x="160" y="338"/>
+
+  <use href="#coin" x="240" y="368"/>
+  <use href="#coin" x="240" y="358"/>
+  <use href="#coin" x="240" y="348"/>
+  <use href="#coin" x="240" y="338"/>
+  <use href="#coin" x="240" y="328"/>
+  <use href="#coin" x="240" y="318"/>
+  <use href="#coin" x="240" y="308"/>
+
+  <use href="#coin" x="320" y="368"/>
+  <use href="#coin" x="320" y="358"/>
+  <use href="#coin" x="320" y="348"/>
+  <use href="#coin" x="320" y="338"/>
+  <use href="#coin" x="320" y="328"/>
+
+  <path d="M240 306 C236 262 252 222 244 150" stroke="#2f7d4f" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M241 242 C200 248 164 220 154 178 C198 172 232 196 241 242 Z" fill="url(#leaf)"/>
+  <path d="M241 242 C214 226 186 206 162 184" stroke="#245f3d" stroke-opacity="0.35" stroke-width="2" fill="none"/>
+  <path d="M246 198 C280 200 316 176 328 132 C286 128 254 152 246 198 Z" fill="url(#leafDark)"/>
+  <path d="M246 198 C272 180 298 158 320 138" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2" fill="none"/>
+  <path d="M244 154 C228 142 224 118 234 96 C250 112 254 136 244 154 Z" fill="url(#leaf)"/>
+
+  <path d="M146 238 V250 M160 232 V244 M174 238 V250" stroke="#9dc4ab" stroke-width="3" stroke-linecap="round"/>
+  <g transform="rotate(-18 160 280)">
+    <circle cx="160" cy="280" r="15" fill="url(#coinTop)" stroke="#c98a2a" stroke-width="2"/>
+    <text x="160" y="285.5" text-anchor="middle" font-size="15" font-weight="800" fill="#a8701d">₹</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="34" y="96" width="178" height="60" rx="14" fill="#ffffff"/>
+  </g>
+  <circle cx="62" cy="126" r="14" fill="#f3b27a" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="82" cy="126" r="14" fill="#8fc1e3" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="102" cy="126" r="14" fill="#b69be0" stroke="#ffffff" stroke-width="3"/>
+  <text x="126" y="122" font-size="11" font-weight="700" fill="#1c2119">+3 backers</text>
+  <text x="126" y="138" font-size="10" fill="#6b7566">₹4,500 pledged</text>
+
+  <g filter="url(#shadow)">
+    <rect x="318" y="188" width="184" height="112" rx="14" fill="#ffffff"/>
+  </g>
+  <rect x="334" y="204" width="50" height="16" rx="8" fill="#dcf0e3"/>
+  <text x="359" y="215.5" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="0.6" fill="#245f3d">ACTIVE</text>
+  <rect x="334" y="230" width="128" height="9" rx="4.5" fill="#1c2119" opacity="0.82"/>
+  <rect x="334" y="245" width="86" height="7" rx="3.5" fill="#c9cfc6"/>
+  <rect x="334" y="262" width="152" height="8" rx="4" fill="#e2e5e0"/>
+  <rect x="334" y="262" width="117" height="8" rx="4" fill="#2f7d4f"/>
+  <text x="334" y="288" font-size="12" font-weight="700" fill="#1c2119">₹38,500 raised</text>
+  <text x="486" y="288" text-anchor="end" font-size="11" font-weight="600" fill="#6b7566">77%</text>
+
+  <path d="M440 332 L442 338 L448 340 L442 342 L440 348 L438 342 L432 340 L438 338 Z" fill="#e9ad45"/>
+  <path d="M96 204 L98 210 L104 212 L98 214 L96 220 L94 214 L88 212 L94 210 Z" fill="#5fb07c"/>
+  <path d="M404 116 L405.5 120.5 L410 122 L405.5 123.5 L404 128 L402.5 123.5 L398 122 L402.5 120.5 Z" fill="#9dc4ab"/>
+</svg>

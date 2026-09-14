@@ -1,0 +1,13 @@
+{
+  "name": "growmore",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GrowMore crowdfunding platform - runs the API and web client together",
+  "scripts": {
+    "dev": "concurrently --names \"api,web\" --prefix-colors \"cyan,magenta\" --kill-others \"npm --prefix growmore-server run dev\" \"npm --prefix growmore-client run dev\"",
+    "install:all": "npm install && npm --prefix growmore-server install && npm --prefix growmore-client install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title">
+  <title id="title">A school building with a garden growing on its roof</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8f4ec"/>
+      <stop offset="1" stop-color="#cfe6d6"/>
+    </linearGradient>
+    <style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }</style>
+  </defs>
+
+  <rect width="480" height="200" fill="url(#sky)"/>
+  <circle cx="404" cy="48" r="34" fill="#f6c65b" opacity="0.18"/>
+  <circle cx="404" cy="48" r="24" fill="#f6c65b"/>
+  <g fill="#ffffff" opacity="0.8">
+    <ellipse cx="86" cy="44" rx="30" ry="10"/>
+    <ellipse cx="108" cy="36" rx="20" ry="11"/>
+    <ellipse cx="330" cy="30" rx="22" ry="7"/>
+  </g>
+
+  <path d="M0 172 Q110 136 230 162 T480 150 V200 H0 Z" fill="#b5d5bf"/>
+
+  <rect x="78" y="150" width="4" height="30" fill="#8a5a3b"/>
+  <circle cx="80" cy="146" r="18" fill="#5fb07c"/>
+  <rect x="396" y="146" width="4" height="34" fill="#8a5a3b"/>
+  <circle cx="398" cy="140" r="20" fill="#2f7d4f"/>
+
+  <rect x="150" y="92" width="180" height="108" fill="#f6f1e7"/>
+  <rect x="142" y="86" width="196" height="10" rx="2" fill="#dccdb4"/>
+  <rect x="194" y="104" width="92" height="17" rx="3" fill="#2f7d4f"/>
+  <text x="240" y="115.5" text-anchor="middle" font-size="8" font-weight="700" letter-spacing="1.2" fill="#ffffff">SUNRISE SCHOOL</text>
+  <g fill="#bcdcc7">
+    <rect x="166" y="130" width="24" height="18" rx="2"/>
+    <rect x="200" y="130" width="24" height="18" rx="2"/>
+    <rect x="256" y="130" width="24" height="18" rx="2"/>
+    <rect x="290" y="130" width="24" height="18" rx="2"/>
+    <rect x="166" y="160" width="24" height="18" rx="2"/>
+    <rect x="290" y="160" width="24" height="18" rx="2"/>
+  </g>
+  <rect x="226" y="156" width="28" height="44" rx="3" fill="#2f7d4f"/>
+  <circle cx="248" cy="178" r="1.8" fill="#f6c65b"/>
+
+  <rect x="154" y="74" width="44" height="12" rx="2" fill="#c9774c"/>
+  <rect x="218" y="74" width="44" height="12" rx="2" fill="#c9774c"/>
+  <rect x="282" y="74" width="44" height="12" rx="2" fill="#c9774c"/>
+  <circle cx="164" cy="70" r="9" fill="#5fb07c"/>
+  <circle cx="178" cy="65" r="12" fill="#2f7d4f"/>
+  <circle cx="190" cy="71" r="8" fill="#6cbb88"/>
+  <circle cx="228" cy="71" r="8" fill="#6cbb88"/>
+  <circle cx="240" cy="66" r="11" fill="#5fb07c"/>
+  <circle cx="252" cy="71" r="8" fill="#2f7d4f"/>
+  <rect x="302" y="46" width="4" height="30" fill="#8a5a3b"/>
+  <circle cx="304" cy="44" r="16" fill="#2f7d4f"/>
+  <circle cx="294" cy="52" r="10" fill="#5fb07c"/>
+  <circle cx="316" cy="52" r="9" fill="#6cbb88"/>
+  <circle cx="172" cy="60" r="2.5" fill="#e8766a"/>
+  <circle cx="236" cy="62" r="2.5" fill="#e8766a"/>
+  <circle cx="247" cy="68" r="2.5" fill="#f6c65b"/>
+
+  <path d="M0 186 Q140 168 280 184 T480 180 V200 H0 Z" fill="#9dc4ab"/>
+</svg>

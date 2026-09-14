@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" role="img" aria-labelledby="title">
+  <title id="title">A new member profile with a verified check mark and a creator or backer choice</title>
+  <defs>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#1c2119" flood-opacity="0.12"/>
+    </filter>
+    <style>text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }</style>
+  </defs>
+
+  <rect width="240" height="150" rx="14" fill="#eef7f1"/>
+  <circle cx="206" cy="118" r="15" fill="#dcf0e3"/>
+  <circle cx="34" cy="120" r="11" fill="#f5e6c4"/>
+  <path d="M44 50 L45.5 54.5 L50 56 L45.5 57.5 L44 62 L42.5 57.5 L38 56 L42.5 54.5 Z" fill="#5fb07c"/>
+
+  <g filter="url(#shadow)">
+    <rect x="62" y="22" width="116" height="110" rx="12" fill="#ffffff"/>
+  </g>
+
+  <circle cx="120" cy="54" r="19" fill="#dcf0e3"/>
+  <circle cx="120" cy="49" r="7" fill="#2f7d4f"/>
+  <path d="M107 67 C107 60 113 57 120 57 C127 57 133 60 133 67 Z" fill="#2f7d4f"/>
+
+  <rect x="88" y="84" width="64" height="7" rx="3.5" fill="#1c2119" opacity="0.82"/>
+  <rect x="98" y="97" width="44" height="5" rx="2.5" fill="#c9cfc6"/>
+
+  <rect x="76" y="110" width="42" height="14" rx="7" fill="#dcf0e3" stroke="#2f7d4f" stroke-width="1.2"/>
+  <text x="97" y="119.8" text-anchor="middle" font-size="7.5" font-weight="700" fill="#245f3d">Creator</text>
+  <rect x="122" y="110" width="42" height="14" rx="7" fill="#f1f2ef"/>
+  <text x="143" y="119.8" text-anchor="middle" font-size="7.5" font-weight="600" fill="#6b7566">Backer</text>
+
+  <circle cx="174" cy="26" r="13" fill="#2f7d4f" stroke="#ffffff" stroke-width="3"/>
+  <path d="M168 26 L172 30 L180 22" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
