@@ -204,6 +204,10 @@ and counted that backer exactly once, and the pledge records summed to
 - `components/AnimatedCards.jsx` — `FeatureCard` and `StepCard`, the landing-page
   cards that animate on hover using **Framer Motion** (`framer-motion`)
 
+**Favicon:** `growmore-client/public/favicon.svg` for browser tabs and
+`public/apple-touch-icon.png` (180×180, square corners) for phones, both linked from
+`index.html`. The coin-and-sprout mark matches the landing hero illustration.
+
 **Styling is plain CSS, split by page.** No Tailwind, Sass, CSS modules or CSS-in-JS.
 
 | File | Styles |

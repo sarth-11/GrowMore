@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="title">
+  <title id="title">GrowMore</title>
+  <rect width="32" height="32" rx="7" fill="#2f7d4f"/>
+  <ellipse cx="16" cy="25" rx="9.5" ry="3.8" fill="#c98a2a"/>
+  <ellipse cx="16" cy="23.4" rx="9.5" ry="3.8" fill="#fbd77a"/>
+  <path d="M16 21.5V12.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  <path d="M15.8 16.6C11.2 17 7.6 14.2 7 9.6C11.6 9.3 15.2 12 15.8 16.6Z" fill="#dcf0e3"/>
+  <path d="M16.2 13.4C20.8 13.5 24.4 10.8 25.2 6.2C20.6 6 16.9 8.8 16.2 13.4Z" fill="#ffffff"/>
+</svg>
