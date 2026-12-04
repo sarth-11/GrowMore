@@ -1,16 +1,83 @@
-# Dependencies
-node_modules/
+# ==========================================
+# ENVIRONMENT VARIABLES AND SECRETS
+# ==========================================
 
-# Secrets (the example file is kept)
 .env
 .env.*
 !.env.example
 
-# Build output and logs
-dist/
-coverage/
-*.log
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
 
-# OS files
+# ==========================================
+# PYTHON / FASTAPI BACKEND
+# ==========================================
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# NEXT.JS / NODE.JS FRONTEND
+# ==========================================
+
+node_modules/
+.next/
+out/
+dist/
+build/
+
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ==========================================
+# DATABASE AND LOCAL DATA
+# ==========================================
+
+*.sqlite3
+*.db
+dump/
+mongodb-backup/
+
+# ==========================================
+# LOGS
+# ==========================================
+
+*.log
+logs/
+
+# ==========================================
+# IDE AND EDITOR
+# ==========================================
+
+.idea/
+.vscode/
+
+# ==========================================
+# OPERATING SYSTEM FILES
+# ==========================================
+
 .DS_Store
 Thumbs.db
+Desktop.ini
+
+# ==========================================
+# TEMPORARY FILES
+# ==========================================
+
+*.tmp
+*.temp
+*.swp
+*.bak
+# Local MongoDB database files
+/backend/data/
