@@ -7,17 +7,22 @@ import type {
   InvestorDashboardSummary,
   InvestorProfile,
   InvestorProfileSavePayload,
+  InvestorStartupHolding,
   User,
 } from "@/types";
 
 const PENDING_COMMITMENT_STATUSES = new Set([
   "pending",
   "pending_redirect",
+  "payment_pending",
+  "payment_initiated",
 ]);
 
 const ACCEPTED_OR_ALLOCATED_STATUSES = new Set([
   "validated",
   "sent_to_merchant_banker",
+  "payment_successful",
+  "eligible_for_allocation",
   "approved",
   "allocated",
   "recorded",
@@ -63,7 +68,16 @@ export async function saveInvestorProfile(
 }
 
 export async function fetchInvestorPortfolio(): Promise<InvestmentCommitment[]> {
-  const response = await api.get<ApiResponse<InvestmentCommitment[]>>("/investor/portfolio");
+  const response = await api.get<ApiResponse<InvestmentCommitment[]>>("/investor/portfolio", {
+    params: { _t: Date.now() },
+  });
+  return response.data?.data ?? [];
+}
+
+export async function fetchInvestorHoldings(): Promise<InvestorStartupHolding[]> {
+  const response = await api.get<ApiResponse<InvestorStartupHolding[]>>("/investor/holdings", {
+    params: { _t: Date.now() },
+  });
   return response.data?.data ?? [];
 }
 
@@ -75,6 +89,31 @@ export async function submitInvestmentCommitment(
     throw new Error("Commitment response payload was empty.");
   }
   return response.data.data;
+}
+
+export async function simulateInvestmentPayment(
+  commitmentId: string,
+  outcome: "success" | "fail" | "cancel",
+  reason?: string
+): Promise<InvestmentCommitment> {
+  if (!commitmentId?.trim()) {
+    throw new Error("Commitment ID is required for simulated payment.");
+  }
+
+  const response = await api.post<ApiResponse<InvestmentCommitment>>(
+    `/investor/commitments/${commitmentId}/simulate-payment`,
+    { outcome, reason }
+  );
+  if (!response.data?.data) {
+    throw new Error("Simulated payment response payload was empty.");
+  }
+  return response.data.data;
+}
+
+export async function confirmSimulatedCommitmentPayment(
+  commitmentId: string
+): Promise<InvestmentCommitment> {
+  return simulateInvestmentPayment(commitmentId, "success");
 }
 
 export function buildInvestorDashboardSummary(

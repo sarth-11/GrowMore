@@ -3,7 +3,8 @@
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { TrendingUp, Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import GrowMoreLogo from "@/components/GrowMoreLogo";
 import Button from "@/components/ui/Button";
 import { useAuthStore } from "@/store/authStore";
 import api, { getApiErrorMessage } from "@/lib/api";
@@ -99,22 +100,10 @@ function LoginContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAF9] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F5F7FC] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       {/* Brand Header */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center mb-6">
-        <Link href="/" className="inline-flex items-center gap-2 group mb-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-            <TrendingUp className="h-5 w-5" />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-2xl font-bold tracking-tight text-[#17294D]">
-              GrowMore
-            </span>
-            <span className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
-              Seed
-            </span>
-          </div>
-        </Link>
+        <GrowMoreLogo href="/" badgeText="Seed" className="mb-3" />
         <h1 className="text-2xl font-bold tracking-tight text-[#17294D]">
           Welcome back
         </h1>
@@ -150,7 +139,7 @@ function LoginContent() {
                   className={`h-11 w-full rounded-xl border bg-white pl-10 pr-3.5 text-sm text-[#17294D] placeholder-slate-400 shadow-2xs transition-all focus:outline-hidden ${
                     errors.email
                       ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-100"
-                      : "border-[#E2E8F0] focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/10"
+                      : "border-[#E2E8F0] focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
                   }`}
                 />
               </div>
@@ -168,7 +157,7 @@ function LoginContent() {
                 </label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors"
                 >
                   Forgot Password?
                 </Link>
@@ -188,7 +177,7 @@ function LoginContent() {
                   className={`h-11 w-full rounded-xl border bg-white pl-10 pr-10 text-sm text-[#17294D] placeholder-slate-400 shadow-2xs transition-all focus:outline-hidden ${
                     errors.password
                       ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-100"
-                      : "border-[#E2E8F0] focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/10"
+                      : "border-[#E2E8F0] focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
                   }`}
                 />
                 <button
@@ -209,7 +198,7 @@ function LoginContent() {
               <Button
                 type="submit"
                 loading={loading}
-                className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 Sign In
                 <ArrowRight className="h-4 w-4" />
@@ -293,7 +282,7 @@ function LoginContent() {
               Don&apos;t have an account?{" "}
               <Link
                 href="/signup"
-                className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline transition-colors"
+                className="font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors"
               >
                 Sign up
               </Link>
@@ -309,8 +298,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8FAF9] flex items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
+        <div className="min-h-screen bg-[#F5F7FC] flex items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
         </div>
       }
     >

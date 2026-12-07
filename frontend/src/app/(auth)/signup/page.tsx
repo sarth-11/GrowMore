@@ -3,7 +3,8 @@
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { TrendingUp, User, Building2, Rocket, ShieldCheck } from "lucide-react";
+import { User, Building2, Rocket, ShieldCheck } from "lucide-react";
+import GrowMoreLogo from "@/components/GrowMoreLogo";
 import InvestorIndividualForm from "@/components/auth/InvestorIndividualForm";
 import InvestorStartupForm from "@/components/auth/InvestorStartupForm";
 import StartupForm from "@/components/auth/StartupForm";
@@ -25,19 +26,7 @@ function SignUpContent() {
       <div className="mx-auto max-w-4xl">
         {/* Header / Brand */}
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 group mb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-2xl font-bold tracking-tight text-[#17294D]">
-                GrowMore
-              </span>
-              <span className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
-                Seed
-              </span>
-            </div>
-          </Link>
+          <GrowMoreLogo href="/" badgeText="Seed" className="mb-4" />
 
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#17294D]">
             Create your GrowMore account

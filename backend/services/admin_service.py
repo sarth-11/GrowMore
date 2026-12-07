@@ -837,36 +837,91 @@ async def list_campaigns(
         async for s in db.startups.find({"_id": {"$in": startup_ids}}):
             startups_map[str(s["_id"])] = s
 
+    users_map = {}
+    async for u in db.users.find({}, {"name": 1, "email": 1}):
+        users_map[str(u["_id"])] = u
+
+    status_filter_norm = (status or "").strip().lower().replace(" ", "_")
+
     filtered = []
     for d in all_docs:
-        norm_status = _normalize_campaign_status(d.get("status"))
-        if status and status != "all" and norm_status.lower() != status.strip().lower():
-            continue
+        raw_status = str(d.get("status") or "Draft")
+        norm_status = (
+            "Allocated"
+            if raw_status.lower() == "allocated"
+            else ("Cancelled" if raw_status.lower() == "cancelled" else _normalize_campaign_status(raw_status))
+        )
+        verif_status = str(d.get("verification_status") or "pending_review").lower()
+
+        if status_filter_norm and status_filter_norm != "all":
+            if status_filter_norm in ("pending_review", "approved", "rejected", "corrections_requested"):
+                if verif_status != status_filter_norm:
+                    continue
+            elif norm_status.lower() != status_filter_norm:
+                continue
 
         startup = startups_map.get(str(d.get("startup_id", "")), {})
+        founder_uid = str(
+            d.get("founder_id")
+            or d.get("created_by_user_id")
+            or startup.get("founder_user_id")
+            or startup.get("user_id")
+            or ""
+        )
+        founder_doc = users_map.get(founder_uid, {})
+        founder_name = startup.get("founder_name") or founder_doc.get("name") or "Founder"
         title = d.get("title") or d.get("product_name") or "Untitled Campaign"
-        brand_name = startup.get("brand_name", "")
+        brand_name = startup.get("brand_name") or startup.get("legal_name") or "—"
+        industry = startup.get("custom_sector") or startup.get("sector") or ""
 
         if search and search.strip():
             q = search.strip().lower()
-            if q not in title.lower() and q not in brand_name.lower():
+            if (
+                q not in title.lower()
+                and q not in brand_name.lower()
+                and q not in founder_name.lower()
+                and q not in str(d["_id"]).lower()
+            ):
                 continue
+
+        goal = float(d.get("funding_goal") or d.get("target_amount") or 0)
+        equity = float(d.get("equity_offered") or 0)
+        pre_money = float(d.get("pre_money_valuation") or 0)
+        post_money = float(d.get("post_money_valuation") or 0)
+        if pre_money <= 0 and goal > 0 and equity > 0:
+            post_money = round((goal * 100.0) / equity, 2)
+            pre_money = max(0.0, round(post_money - goal, 2))
+        elif post_money <= 0 and pre_money > 0:
+            post_money = round(pre_money + goal, 2)
 
         filtered.append({
             "_id": str(d["_id"]),
+            "campaign_id": str(d["_id"]),
             "startup_id": str(d.get("startup_id", "")),
-            "startup_name": brand_name or "—",
-            "sector": startup.get("sector", ""),
+            "startup_name": brand_name,
+            "company_name": brand_name,
+            "founder_name": founder_name,
+            "sector": industry,
+            "industry": industry,
             "title": title,
             "description": d.get("description") or d.get("pitch_story") or "",
-            "funding_goal": float(d.get("funding_goal") or d.get("target_amount") or 0),
+            "funding_goal": goal,
+            "funding_target": goal,
             "amount_raised": float(d.get("amount_raised") or d.get("raised_amount") or 0),
-            "equity_offered": float(d.get("equity_offered") or 0),
+            "equity_offered": equity,
+            "pre_money_valuation": pre_money,
+            "post_money_valuation": post_money,
             "minimum_investment": float(d.get("minimum_investment") or d.get("min_investment") or 0),
+            "maximum_investment": float(d.get("maximum_investment") or d.get("max_investment") or goal),
             "investors_count": int(d.get("investors_count", 0) or 0),
             "status": norm_status,
+            "verification_status": verif_status,
+            "review_reason": d.get("review_reason"),
+            "has_pending_revision": bool(d.get("has_pending_revision", False)),
+            "revision_status": d.get("revision_status"),
             "start_date": _to_iso(d.get("start_date")),
-            "end_date": _to_iso(d.get("end_date")),
+            "end_date": _to_iso(d.get("end_date") or d.get("deadline")),
+            "submission_date": _to_iso(d.get("created_at")),
             "created_at": _to_iso(d.get("created_at")),
         })
 
@@ -880,6 +935,400 @@ async def list_campaigns(
         "page": page,
         "limit": limit,
     }
+
+
+async def get_campaign_detail_for_admin(campaign_id: str) -> dict:
+    db = get_db()
+    if not ObjectId.is_valid(campaign_id):
+        raise ValueError("Invalid campaign ID")
+
+    campaign = await db.campaigns.find_one({"_id": ObjectId(campaign_id)})
+    if not campaign:
+        raise ValueError("Campaign not found")
+
+    startup = None
+    sid = campaign.get("startup_id")
+    if sid and ObjectId.is_valid(str(sid)):
+        startup = await db.startups.find_one({"_id": ObjectId(str(sid))})
+    startup = startup or {}
+
+    founder_uid = str(
+        campaign.get("founder_id")
+        or campaign.get("created_by_user_id")
+        or startup.get("founder_user_id")
+        or startup.get("user_id")
+        or ""
+    )
+    founder = None
+    if founder_uid and ObjectId.is_valid(founder_uid):
+        founder = await db.users.find_one({"_id": ObjectId(founder_uid)})
+    founder = founder or {}
+
+    goal = float(campaign.get("funding_goal") or campaign.get("target_amount") or 0)
+    equity = float(campaign.get("equity_offered") or 0)
+    pre_money = float(campaign.get("pre_money_valuation") or 0)
+    post_money = float(campaign.get("post_money_valuation") or 0)
+    if pre_money <= 0 and goal > 0 and equity > 0:
+        post_money = round((goal * 100.0) / equity, 2)
+        pre_money = max(0.0, round(post_money - goal, 2))
+    elif post_money <= 0 and pre_money > 0:
+        post_money = round(pre_money + goal, 2)
+
+    docs_cursor = db.documents.find(
+        {
+            "$or": [
+                {"startup_id": ObjectId(str(sid))} if sid and ObjectId.is_valid(str(sid)) else {"startup_id": str(sid or "")},
+                {"startup_id": str(sid or "")},
+            ]
+        }
+    ).sort("upload_date", -1)
+    supporting_docs = []
+    async for doc in docs_cursor:
+        supporting_docs.append({
+            "document_id": str(doc["_id"]),
+            "document_name": doc.get("document_name", ""),
+            "document_type": doc.get("document_type", ""),
+            "document_category": doc.get("document_category", ""),
+            "verification_status": doc.get("verification_status", "pending"),
+            "visibility": doc.get("visibility", "Investor_Only"),
+            "upload_date": _to_iso(doc.get("upload_date") or doc.get("created_at")),
+        })
+
+    audit_docs = await (
+        db.admin_audit_logs.find({"target_id": campaign_id})
+        .sort("created_at", -1)
+        .to_list(length=50)
+    )
+    audit_history = [serialize_audit_log(a) for a in audit_docs]
+
+    hq_parts = [
+        startup.get("address") or startup.get("address_line1"),
+        startup.get("city"),
+        startup.get("state"),
+        startup.get("country"),
+    ]
+    headquarters = ", ".join([str(p) for p in hq_parts if p])
+
+    return {
+        "campaign_id": str(campaign["_id"]),
+        "title": campaign.get("title") or campaign.get("product_name") or "Untitled Campaign",
+        "status": str(campaign.get("status") or "Draft"),
+        "verification_status": str(campaign.get("verification_status") or "pending_review"),
+        "review_reason": campaign.get("review_reason"),
+        "has_pending_revision": bool(campaign.get("has_pending_revision", False)),
+        "revision_status": campaign.get("revision_status"),
+        "revision_review_reason": campaign.get("revision_review_reason"),
+        "pending_revision": campaign.get("pending_revision"),
+        "submission_date": _to_iso(campaign.get("created_at")),
+        "company_information": {
+            "startup_id": str(startup.get("_id", "")),
+            "legal_name": startup.get("legal_name", ""),
+            "brand_name": startup.get("brand_name", ""),
+            "cin": startup.get("registration_number") or startup.get("company_registration_number") or "",
+            "company_type": startup.get("company_type", ""),
+            "industry": startup.get("custom_sector") or startup.get("sector") or "",
+            "description": startup.get("product_summary") or startup.get("product_details") or "",
+            "headquarters": headquarters,
+            "founder_name": startup.get("founder_name") or founder.get("name") or "",
+            "founder_email": startup.get("founder_email") or founder.get("email") or "",
+            "website": startup.get("website") or startup.get("website_url") or "",
+        },
+        "business_information": {
+            "problem_statement": campaign.get("problem_statement") or startup.get("product_summary") or "",
+            "proposed_solution": campaign.get("description") or campaign.get("pitch_story") or "",
+            "products_and_services": campaign.get("product_details") or startup.get("product_details") or "",
+            "business_model": startup.get("stage") or "",
+            "target_audience": campaign.get("target_audience") or "Early-stage investors & enterprise/consumer customers",
+            "market_opportunity": startup.get("traction_summary") or "",
+            "competitive_advantage": campaign.get("competitive_advantage") or startup.get("traction_summary") or "",
+        },
+        "fundraising_information": {
+            "funding_target": goal,
+            "amount_raised": float(campaign.get("amount_raised") or campaign.get("raised_amount") or 0),
+            "equity_offered": equity,
+            "pre_money_valuation": pre_money,
+            "post_money_valuation": post_money,
+            "minimum_investment": float(campaign.get("minimum_investment") or campaign.get("min_investment") or 0),
+            "maximum_investment": float(campaign.get("maximum_investment") or campaign.get("max_investment") or goal),
+            "deadline": _to_iso(campaign.get("end_date") or campaign.get("deadline")),
+            "use_of_funds": campaign.get("description") or campaign.get("pitch_story") or "",
+        },
+        "supporting_documents": {
+            "legacy_pitch_deck_url": startup.get("pitch_deck_url") or startup.get("pitch_deck") or "",
+            "documents": supporting_docs,
+        },
+        "audit_history": audit_history,
+    }
+
+
+async def review_campaign(
+    *,
+    campaign_id: str,
+    decision: str,
+    reason: Optional[str],
+    admin_user: dict,
+) -> dict:
+    db = get_db()
+    if not ObjectId.is_valid(campaign_id):
+        raise ValueError("Invalid campaign ID")
+    if decision not in ("approve", "reject", "request_corrections"):
+        raise ValueError("Invalid campaign review decision")
+    if decision in ("reject", "request_corrections") and (not reason or not reason.strip()):
+        raise ValueError("Reason is required when rejecting or requesting corrections.")
+
+    campaign = await db.campaigns.find_one({"_id": ObjectId(campaign_id)})
+    if not campaign:
+        raise ValueError("Campaign not found")
+
+    prev_verif = str(campaign.get("verification_status") or "pending_review")
+    next_verif = (
+        "approved"
+        if decision == "approve"
+        else ("rejected" if decision == "reject" else "corrections_requested")
+    )
+    now = datetime.now(timezone.utc)
+
+    await db.campaigns.update_one(
+        {"_id": campaign["_id"]},
+        {
+            "$set": {
+                "verification_status": next_verif,
+                "review_reason": reason.strip() if reason else None,
+                "reviewed_by": str(admin_user["_id"]),
+                "reviewed_at": now,
+                "updated_at": now,
+            }
+        },
+    )
+
+    await log_admin_action(
+        admin_id=str(admin_user["_id"]),
+        admin_email=admin_user.get("email", ""),
+        action="REVIEW_CAMPAIGN",
+        target_type="campaign",
+        target_id=campaign_id,
+        details={
+            "previous_verification_status": prev_verif,
+            "new_verification_status": next_verif,
+            "reason": reason.strip() if reason else None,
+        },
+    )
+
+    return {
+        "campaign_id": campaign_id,
+        "verification_status": next_verif,
+        "review_reason": reason.strip() if reason else None,
+        "reviewed_at": now.isoformat(),
+    }
+
+
+async def review_campaign_revision(
+    *,
+    campaign_id: str,
+    decision: str,
+    reason: Optional[str],
+    admin_user: dict,
+) -> dict:
+    db = get_db()
+    if not ObjectId.is_valid(campaign_id):
+        raise ValueError("Invalid campaign ID")
+    if decision not in ("approve", "reject"):
+        raise ValueError("Revision decision must be approve or reject")
+    if decision == "reject" and (not reason or not reason.strip()):
+        raise ValueError("Reason is required when rejecting a pending revision")
+
+    campaign = await db.campaigns.find_one({"_id": ObjectId(campaign_id)})
+    if not campaign:
+        raise ValueError("Campaign not found")
+
+    pending = campaign.get("pending_revision")
+    if not pending or not campaign.get("has_pending_revision"):
+        raise ValueError("No pending financial revision found for this campaign")
+
+    now = datetime.now(timezone.utc)
+    if decision == "approve":
+        raw_proposed = pending.get("raw_proposed") or {}
+        set_fields: dict = {
+            "has_pending_revision": False,
+            "pending_revision": None,
+            "revision_status": "approved",
+            "revision_review_reason": reason.strip() if reason else None,
+            "updated_at": now,
+        }
+        for k, val in raw_proposed.items():
+            parsed = val
+            if k == "end_date" and isinstance(val, str):
+                parsed = datetime.fromisoformat(val)
+            set_fields[k] = parsed
+            if k == "funding_goal":
+                set_fields["target_amount"] = float(parsed)
+            elif k == "minimum_investment":
+                set_fields["min_investment"] = float(parsed)
+            elif k == "maximum_investment":
+                set_fields["max_investment"] = float(parsed)
+            elif k == "end_date":
+                set_fields["deadline"] = parsed
+
+        # Keep valuations consistent with approved financial terms
+        from decimal import Decimal
+        from models.campaign import derive_valuations
+
+        eff_goal = Decimal(str(set_fields.get("funding_goal", campaign.get("funding_goal") or campaign.get("target_amount") or 0)))
+        eff_eq = Decimal(str(set_fields.get("equity_offered", campaign.get("equity_offered") or 0)))
+        explicit_pre = (
+            Decimal(str(set_fields["pre_money_valuation"]))
+            if set_fields.get("pre_money_valuation") is not None
+            else (
+                Decimal(str(campaign["pre_money_valuation"]))
+                if campaign.get("pre_money_valuation") is not None
+                else None
+            )
+        )
+        pre_m, post_m = derive_valuations(eff_goal, eff_eq, explicit_pre)
+        set_fields["pre_money_valuation"] = float(pre_m)
+        set_fields["post_money_valuation"] = float(post_m)
+
+        await db.campaigns.update_one(
+            {"_id": campaign["_id"]},
+            {
+                "$set": set_fields,
+                "$push": {
+                    "revision_history": {
+                        "revision_id": pending.get("revision_id"),
+                        "status": "approved",
+                        "reviewed_by": str(admin_user["_id"]),
+                        "reason": reason.strip() if reason else None,
+                        "reviewed_at": now.isoformat(),
+                    }
+                },
+            },
+        )
+    else:
+        await db.campaigns.update_one(
+            {"_id": campaign["_id"]},
+            {
+                "$set": {
+                    "has_pending_revision": False,
+                    "pending_revision": None,
+                    "revision_status": "rejected",
+                    "revision_review_reason": reason.strip() if reason else None,
+                    "updated_at": now,
+                },
+                "$push": {
+                    "revision_history": {
+                        "revision_id": pending.get("revision_id"),
+                        "status": "rejected",
+                        "reviewed_by": str(admin_user["_id"]),
+                        "reason": reason.strip() if reason else None,
+                        "reviewed_at": now.isoformat(),
+                    }
+                },
+            },
+        )
+
+    await log_admin_action(
+        admin_id=str(admin_user["_id"]),
+        admin_email=admin_user.get("email", ""),
+        action="REVIEW_CAMPAIGN_REVISION",
+        target_type="campaign",
+        target_id=campaign_id,
+        details={
+            "revision_id": pending.get("revision_id"),
+            "decision": decision,
+            "changes": pending.get("changes"),
+            "reason": reason.strip() if reason else None,
+        },
+    )
+
+    return await get_campaign_detail_for_admin(campaign_id)
+
+
+PERMITTED_ADMIN_CAMPAIGN_FIELDS = {
+    "title",
+    "description",
+    "funding_goal",
+    "minimum_investment",
+    "maximum_investment",
+    "equity_offered",
+    "end_date",
+}
+
+
+async def edit_campaign_as_admin(
+    *,
+    campaign_id: str,
+    updates: dict,
+    reason: str,
+    admin_user: dict,
+) -> dict:
+    db = get_db()
+    if not ObjectId.is_valid(campaign_id):
+        raise ValueError("Invalid campaign ID")
+    if not reason or not reason.strip():
+        raise ValueError("Modification reason is required.")
+
+    campaign = await db.campaigns.find_one({"_id": ObjectId(campaign_id)})
+    if not campaign:
+        raise ValueError("Campaign not found")
+
+    clean_reason = reason.strip()
+    now = datetime.now(timezone.utc)
+    set_fields: dict = {}
+    audit_entries: list[dict] = []
+
+    for field, new_val in updates.items():
+        if field not in PERMITTED_ADMIN_CAMPAIGN_FIELDS or new_val is None:
+            continue
+        prev_val = campaign.get(field)
+        if prev_val == new_val:
+            continue
+
+        set_fields[field] = new_val
+        if field == "funding_goal":
+            set_fields["target_amount"] = float(new_val)
+        elif field == "minimum_investment":
+            set_fields["min_investment"] = float(new_val)
+        elif field == "maximum_investment":
+            set_fields["max_investment"] = float(new_val)
+        elif field == "title":
+            set_fields["product_name"] = str(new_val)
+        elif field == "description":
+            set_fields["pitch_story"] = str(new_val)
+        elif field == "end_date":
+            set_fields["deadline"] = new_val
+
+        diff_record = {
+            "admin_id": str(admin_user["_id"]),
+            "campaign_id": campaign_id,
+            "modified_field": field,
+            "previous_value": _to_iso(prev_val) if isinstance(prev_val, datetime) else prev_val,
+            "updated_value": _to_iso(new_val) if isinstance(new_val, datetime) else new_val,
+            "modified_at": now.isoformat(),
+            "reason": clean_reason,
+        }
+        audit_entries.append(diff_record)
+        await log_admin_action(
+            admin_id=str(admin_user["_id"]),
+            admin_email=admin_user.get("email", ""),
+            action="EDIT_CAMPAIGN_FIELD",
+            target_type="campaign",
+            target_id=campaign_id,
+            details=diff_record,
+        )
+
+    if not set_fields:
+        raise ValueError("No permitted campaign changes detected.")
+
+    set_fields["updated_at"] = now
+    await db.campaigns.update_one(
+        {"_id": campaign["_id"]},
+        {
+            "$set": set_fields,
+            "$push": {"edit_history": {"$each": audit_entries}},
+        },
+    )
+
+    return await get_campaign_detail_for_admin(campaign_id)
 
 
 async def update_campaign_status(

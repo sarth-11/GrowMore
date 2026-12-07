@@ -37,6 +37,12 @@ async def connect_db():
         )
         await db.admin_otps.create_index([("expires_at", 1)], expireAfterSeconds=0)
         await db.admin_otps.create_index([("email", 1)], unique=True)
+        await db.documents.create_index([("startup_id", 1), ("document_category", 1)])
+        await db.documents.create_index([("verification_status", 1)])
+        await db.payments.create_index([("payment_id", 1)], unique=True)
+        await db.payments.create_index([("investment_id", 1)])
+        await db.allocations.create_index([("campaign_id", 1)], unique=True)
+        await db.investment_commitments.create_index([("campaign_id", 1), ("investor_id", 1)])
     except Exception as e:
         print(f"[DB] Index setup note: {e}")
 

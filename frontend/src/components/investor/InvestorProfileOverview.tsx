@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { CheckCircle2, Pencil, ShieldAlert, UserCheck, X } from "lucide-react";
+import { Pencil, X } from "lucide-react";
 
+import RoleProfileView from "@/components/shared/RoleProfileView";
 import Button from "@/components/ui/Button";
 import { getApiErrorMessage } from "@/lib/api";
 import {
@@ -79,13 +80,9 @@ export default function InvestorProfileOverview({
 
   if (loading) {
     return (
-      <section className="rounded-xl border border-slate-200 bg-white p-5 animate-pulse space-y-4">
-        <div className="h-5 w-44 rounded bg-slate-200" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-          {[1, 2, 3, 4].map((index) => (
-            <div key={index} className="h-14 rounded-lg bg-slate-100" />
-          ))}
-        </div>
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3 animate-pulse">
+        <div className="h-64 rounded-2xl border border-slate-200 bg-white" />
+        <div className="lg:col-span-2 h-80 rounded-2xl border border-slate-200 bg-white" />
       </section>
     );
   }
@@ -99,95 +96,48 @@ export default function InvestorProfileOverview({
   const investorTypeLabel =
     investorTypeRaw.toLowerCase() === "startup" || investorTypeRaw.toLowerCase() === "company"
       ? "Company / Corporate"
-      : "Individual";
+      : "Individual Investor";
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-2">
-          <UserCheck className="h-4 w-4 text-blue-600" />
-          <h2 className="text-sm font-semibold text-slate-900">Investor Profile</h2>
-        </div>
-        <Button variant="outline" size="sm" onClick={openProfileModal} className="gap-1.5">
-          <Pencil className="h-3.5 w-3.5" />
-          {profileComplete ? "Update Profile" : "Complete Profile"}
-        </Button>
-      </div>
-
-      {!investorProfile ? (
-        <div className="py-8 text-center">
-          <ShieldAlert className="mx-auto h-7 w-7 text-amber-500" />
-          <h3 className="mt-2.5 text-sm font-semibold text-slate-800">
-            Investor Profile Incomplete
-          </h3>
-          <p className="mt-1 text-xs text-slate-500 max-w-md mx-auto">
-            Complete your investor accreditation and KYC details before submitting simulated
-            investment commitments.
-          </p>
-          <Button size="sm" onClick={openProfileModal} className="mt-4">
-            Complete Investor Profile
+    <>
+      <RoleProfileView
+        displayName={displayName}
+        email={investorUser?.email || ""}
+        roleLabel={investorTypeLabel}
+        verificationBadge={`KYC: ${kycStatusLabel}`}
+        fields={[
+          { label: "Full Name", value: displayName },
+          { label: "Email Address", value: investorUser?.email || "" },
+          {
+            label: "Phone Number",
+            value: investorProfile?.phone_no || investorUser?.phone || "Not provided",
+          },
+          {
+            label: "Company / Designation",
+            value: [investorProfile?.company_name, investorProfile?.designation]
+              .filter(Boolean)
+              .join(" · ") || "Not provided",
+          },
+          {
+            label: "Location",
+            value: [investorProfile?.city, investorProfile?.state, investorProfile?.country]
+              .filter(Boolean)
+              .join(", ") || "Not provided",
+          },
+          { label: "Role", value: "Investor (Non-Editable)" },
+        ]}
+        actionSlot={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={openProfileModal}
+            className="gap-1.5"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            {profileComplete ? "Update Profile" : "Complete Profile"}
           </Button>
-        </div>
-      ) : (
-        <div className="mt-4 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="text-base font-semibold text-slate-900">{displayName}</h3>
-              <p className="text-xs text-slate-500">{investorUser?.email || ""}</p>
-            </div>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-medium ${
-                  profileComplete
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-amber-50 text-amber-700 border-amber-200"
-                }`}
-              >
-                <CheckCircle2 className="h-3 w-3" />
-                {profileComplete ? "Profile Complete" : "Profile Incomplete"}
-              </span>
-              <span className="inline-flex rounded-full bg-blue-50 px-2.5 py-0.5 font-medium text-blue-700 border border-blue-200">
-                KYC: {kycStatusLabel}
-              </span>
-            </div>
-          </div>
-
-          <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-              <dt className="text-slate-500">Investor Type</dt>
-              <dd className="mt-1 font-medium text-slate-900">{investorTypeLabel}</dd>
-            </div>
-            <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-              <dt className="text-slate-500">Location</dt>
-              <dd className="mt-1 font-medium text-slate-900">
-                {[investorProfile.city, investorProfile.state, investorProfile.country]
-                  .filter(Boolean)
-                  .join(", ") || "Not specified"}
-              </dd>
-            </div>
-            <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-              <dt className="text-slate-500">
-                {investorProfile.company_name ? "Organization" : "Risk Appetite"}
-              </dt>
-              <dd className="mt-1 font-medium text-slate-900">
-                {investorProfile.company_name ||
-                  investorProfile.risk_appetite ||
-                  "Not specified"}
-              </dd>
-            </div>
-            <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
-              <dt className="text-slate-500">
-                {investorProfile.registration_number ? "Registration No." : "Experience"}
-              </dt>
-              <dd className="mt-1 font-medium text-slate-900 truncate">
-                {investorProfile.registration_number ||
-                  investorProfile.investment_experience ||
-                  "Not specified"}
-              </dd>
-            </div>
-          </dl>
-        </div>
-      )}
+        }
+      />
 
       {modalOpen && (
         <div
@@ -273,7 +223,12 @@ export default function InvestorProfileOverview({
                 >
                   Cancel
                 </Button>
-                <Button type="submit" size="sm" loading={submitting}>
+                <Button
+                  type="submit"
+                  size="sm"
+                  loading={submitting}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
                   Save Profile
                 </Button>
               </div>
@@ -281,6 +236,6 @@ export default function InvestorProfileOverview({
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }

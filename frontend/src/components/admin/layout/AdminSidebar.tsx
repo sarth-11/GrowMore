@@ -10,11 +10,13 @@ import {
   Rocket,
   IndianRupee,
   FileCheck2,
+  FileText,
   ClipboardList,
-  ShieldCheck,
   LogOut,
   X,
 } from "lucide-react";
+
+import GrowMoreLogo from "@/components/GrowMoreLogo";
 
 export interface AdminNavItem {
   href: string;
@@ -28,6 +30,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/startups", label: "Startups", icon: Building2 },
   { href: "/admin/campaigns", label: "Campaigns", icon: Rocket },
+  { href: "/admin/documents", label: "Documents", icon: FileText },
   { href: "/admin/investments", label: "Investments", icon: IndianRupee },
   { href: "/admin/mock-aif", label: "Mock AIF", icon: FileCheck2 },
   { href: "/admin/audit-logs", label: "Audit Logs", icon: ClipboardList },
@@ -56,19 +59,8 @@ function SidebarContent({
 }) {
   return (
     <div className="flex h-full flex-col bg-white border-r border-slate-200">
-      <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-200 shrink-0">
-        <div className="h-8 w-8 rounded-lg bg-blue-600 text-white flex items-center justify-center">
-          <ShieldCheck className="h-4 w-4" />
-        </div>
-        <div className="min-w-0">
-          <Link
-            href="/admin/dashboard"
-            className="text-sm font-semibold text-slate-900 block leading-tight truncate"
-          >
-            GrowMore
-          </Link>
-          <span className="text-[11px] font-medium text-slate-500">Administration</span>
-        </div>
+      <div className="h-16 px-5 flex items-center border-b border-slate-200 shrink-0">
+        <GrowMoreLogo href="/admin/dashboard" badgeText="Admin" onClick={onNavigate} />
       </div>
 
       <nav aria-label="Admin navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">

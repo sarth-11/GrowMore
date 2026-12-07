@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { TrendingUp, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
+
+import GrowMoreLogo from "@/components/GrowMoreLogo";
 
 export default function Footer() {
   return (
@@ -9,14 +11,7 @@ export default function Footer() {
           
           {/* Col 1: Brand Info */}
           <div className="lg:col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2457C5] text-white font-bold">
-                <TrendingUp className="h-5 w-5" />
-              </div>
-              <span className="text-2xl font-bold tracking-tight text-white">
-                GrowMore
-              </span>
-            </Link>
+            <GrowMoreLogo href="/" dark />
             <p className="text-sm text-slate-300 max-w-sm leading-relaxed">
               India's transparent early-stage startup investment and allocation simulation platform. Connecting visionary founders with qualified angel investors.
             </p>

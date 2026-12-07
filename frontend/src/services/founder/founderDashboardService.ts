@@ -1,6 +1,7 @@
 import api from "@/lib/api";
 import { normalizeCampaignStatus } from "@/services/campaigns/campaignService";
 import type {
+  AifPreviewData,
   ApiResponse,
   CampaignDetails,
   FounderActivityItem,
@@ -194,4 +195,118 @@ export function buildFounderActivities(
   return activities.sort(
     (first, second) => new Date(second.timestamp).getTime() - new Date(first.timestamp).getTime()
   );
+}
+
+export interface FounderOutgoingInvestment {
+  _id: string;
+  campaign_id: string;
+  investor_id: string;
+  amount_committed: number;
+  expected_equity: number;
+  status: string;
+  mock_aif_ref?: string | null;
+  commitment_date: string;
+  campaign?: {
+    _id: string;
+    title: string;
+    product_name: string;
+    funding_goal: number;
+    status: string;
+  } | null;
+  startup?: {
+    _id: string;
+    brand_name: string;
+    sector: string;
+    stage: string;
+  } | null;
+}
+
+export async function fetchFounderOutgoingInvestments(): Promise<
+  FounderOutgoingInvestment[]
+> {
+  const response = await api.get<ApiResponse<FounderOutgoingInvestment[]>>(
+    "/founder/investments/my-investments"
+  );
+  return response.data?.data ?? [];
+}
+
+export async function fetchCampaignAifPreview(
+  campaignId: string,
+  params?: { existing_shares?: number; pre_money_valuation?: number }
+): Promise<AifPreviewData> {
+  const response = await api.get<ApiResponse<AifPreviewData>>(
+    `/founder/campaigns/${campaignId}/aif-preview`,
+    { params }
+  );
+  if (!response.data?.data) {
+    throw new Error("AIF allocation preview payload was empty.");
+  }
+  return response.data.data;
+}
+
+export async function confirmCampaignAifAllocation(
+  campaignId: string,
+  payload?: { existing_shares?: number; pre_money_valuation?: number }
+): Promise<AifPreviewData> {
+  const response = await api.post<ApiResponse<AifPreviewData>>(
+    `/founder/campaigns/${campaignId}/aif-allocate`,
+    payload ?? {}
+  );
+  if (!response.data?.data) {
+    throw new Error("AIF allocation confirmation payload was empty.");
+  }
+  return response.data.data;
+}
+
+export async function fetchFounderCampaignById(
+  campaignId: string
+): Promise<CampaignDetails> {
+  const response = await api.get<ApiResponse<CampaignDetails>>(
+    `/founder/campaigns/${campaignId}`
+  );
+  if (!response.data?.data) {
+    throw new Error("Campaign details payload was empty.");
+  }
+  return response.data.data;
+}
+
+export interface FounderCampaignUpdatePayload {
+  title?: string;
+  description?: string;
+  company_description?: string;
+  product_name?: string;
+  product_details?: string;
+  problem_statement?: string;
+  proposed_solution?: string;
+  business_model?: string;
+  target_audience?: string;
+  market_opportunity?: string;
+  competitive_advantage?: string;
+  use_of_funds?: string;
+  pitch_deck_url?: string;
+  company_presentation_url?: string;
+  target_amount?: number;
+  equity_offered?: number;
+  pre_money_valuation?: number;
+  min_investment?: number;
+  max_investment?: number;
+  existing_shares?: number;
+  deadline?: string;
+}
+
+export async function updateFounderCampaign(
+  campaignId: string,
+  payload: FounderCampaignUpdatePayload
+): Promise<{ campaign: CampaignDetails; message: string }> {
+  const response = await api.put<ApiResponse<CampaignDetails>>(
+    `/founder/campaigns/${campaignId}`,
+    payload
+  );
+  if (!response.data?.data) {
+    throw new Error("Updated campaign payload was empty.");
+  }
+  return {
+    campaign: response.data.data,
+    message: response.data.message || "Campaign updated.",
+  };
 }

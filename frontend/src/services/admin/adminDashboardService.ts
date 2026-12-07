@@ -1,6 +1,7 @@
 import api from "@/lib/api";
-import type { ApiResponse } from "@/types";
+import type { ApiResponse, CompanyDocumentRecord } from "@/types";
 import type {
+  AdminCampaignDetail,
   AdminCampaignRecord,
   AdminCampaignStatus,
   AdminDashboardSummary,
@@ -107,6 +108,106 @@ export async function updateAdminCampaignStatus(
   );
   if (!response.data?.data) {
     throw new Error("Updated campaign status missing from response.");
+  }
+  return response.data.data;
+}
+
+export async function fetchAdminCampaignDetail(campaignId: string): Promise<AdminCampaignDetail> {
+  const response = await api.get<ApiResponse<AdminCampaignDetail>>(
+    `/admin/campaigns/${campaignId}`
+  );
+  if (!response.data?.data) {
+    throw new Error("Campaign detail payload was empty.");
+  }
+  return response.data.data;
+}
+
+export async function reviewAdminCampaign(
+  campaignId: string,
+  payload: { decision: "approve" | "reject" | "request_corrections"; reason?: string }
+): Promise<{
+  campaign_id: string;
+  verification_status: string;
+  review_reason?: string | null;
+  reviewed_at: string;
+}> {
+  const response = await api.post<
+    ApiResponse<{
+      campaign_id: string;
+      verification_status: string;
+      review_reason?: string | null;
+      reviewed_at: string;
+    }>
+  >(`/admin/campaigns/${campaignId}/review`, payload);
+  if (!response.data?.data) {
+    throw new Error("Campaign review response missing.");
+  }
+  return response.data.data;
+}
+
+export async function reviewAdminCampaignRevision(
+  campaignId: string,
+  payload: { decision: "approve" | "reject"; reason?: string }
+): Promise<AdminCampaignDetail> {
+  const response = await api.post<ApiResponse<AdminCampaignDetail>>(
+    `/admin/campaigns/${campaignId}/revision/review`,
+    payload
+  );
+  if (!response.data?.data) {
+    throw new Error("Campaign revision review payload missing.");
+  }
+  return response.data.data;
+}
+
+export async function editAdminCampaign(
+  campaignId: string,
+  payload: {
+    title?: string;
+    description?: string;
+    funding_goal?: number;
+    minimum_investment?: number;
+    maximum_investment?: number;
+    equity_offered?: number;
+    end_date?: string;
+    reason: string;
+  }
+): Promise<AdminCampaignDetail> {
+  const response = await api.patch<ApiResponse<AdminCampaignDetail>>(
+    `/admin/campaigns/${campaignId}/edit`,
+    payload
+  );
+  if (!response.data?.data) {
+    throw new Error("Edited campaign payload missing.");
+  }
+  return response.data.data;
+}
+
+export async function fetchAdminCompanyDocuments(params?: {
+  startup_id?: string;
+  document_category?: string;
+  verification_status?: string;
+  search?: string;
+}): Promise<CompanyDocumentRecord[]> {
+  const response = await api.get<ApiResponse<CompanyDocumentRecord[]>>("/admin/documents", {
+    params,
+  });
+  return response.data?.data ?? [];
+}
+
+export async function reviewAdminCompanyDocument(
+  documentId: string,
+  payload: {
+    decision: "verify" | "reject" | "request_resubmission";
+    reason?: string;
+    visibility?: "Public" | "Investor_Only" | "Admin_Only" | "Founder_Only" | "Restricted";
+  }
+): Promise<CompanyDocumentRecord> {
+  const response = await api.post<ApiResponse<CompanyDocumentRecord>>(
+    `/admin/documents/${documentId}/review`,
+    payload
+  );
+  if (!response.data?.data) {
+    throw new Error("Document review response missing.");
   }
   return response.data.data;
 }

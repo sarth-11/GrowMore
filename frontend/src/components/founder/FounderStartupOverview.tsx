@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Building2, CheckCircle2, ExternalLink, Pencil, Plus, X } from "lucide-react";
 
@@ -47,6 +47,7 @@ interface FounderStartupOverviewProps {
   startupProfile: StartupProfile | null;
   loading: boolean;
   onStartupSaved: (startup: StartupProfile) => void;
+  externalCreateTrigger?: number;
 }
 
 export default function FounderStartupOverview({
@@ -54,6 +55,7 @@ export default function FounderStartupOverview({
   startupProfile,
   loading,
   onStartupSaved,
+  externalCreateTrigger = 0,
 }: FounderStartupOverviewProps) {
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -71,7 +73,7 @@ export default function FounderStartupOverview({
     pitch_deck_url: "",
   });
 
-  function openStartupModal() {
+  const openStartupModal = useCallback(() => {
     if (startupProfile) {
       setFormState({
         brand_name: startupProfile.brand_name || "",
@@ -102,7 +104,13 @@ export default function FounderStartupOverview({
       });
     }
     setModalOpen(true);
-  }
+  }, [startupProfile]);
+
+  useEffect(() => {
+    if (externalCreateTrigger > 0) {
+      openStartupModal();
+    }
+  }, [externalCreateTrigger, openStartupModal]);
 
   async function handleStartupSubmit(event: React.FormEvent) {
     event.preventDefault();

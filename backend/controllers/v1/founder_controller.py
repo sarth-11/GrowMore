@@ -1,8 +1,13 @@
-from fastapi import Depends
+from fastapi import Body, Depends, Query
 from validators.founder_validators import StartupCreateRequest, StartupUpdateRequest
-from validators.campaign_validators import CampaignCreateRequest, CampaignCloseRequest
+from validators.campaign_validators import (
+    AifAllocationRequest,
+    CampaignCreateRequest,
+    CampaignCloseRequest,
+    CampaignUpdateRequest,
+)
 from middleware.auth_middleware import require_founder
-from services import founder_service, campaign_service
+from services import aif_service, campaign_service, founder_service
 from utils.response import success, error
 
 
@@ -54,12 +59,55 @@ async def launch_campaign(
         )
         return success(campaign, "Campaign launched", 201)
     except ValueError as e:
-        return error(str(e))
+        msg = str(e)
+        status_code = 403 if "not authorized" in msg.lower() else 400
+        return error(msg, status_code)
 
 
 async def get_my_campaigns(current_user=Depends(require_founder)):
     campaigns = await campaign_service.get_founder_campaigns(str(current_user["_id"]))
     return success(campaigns)
+
+
+async def get_my_campaign_detail(
+    campaign_id: str,
+    current_user=Depends(require_founder),
+):
+    try:
+        campaign = await campaign_service.get_founder_campaign_by_id(
+            campaign_id, str(current_user["_id"])
+        )
+        return success(campaign)
+    except ValueError as e:
+        msg = str(e)
+        status_code = 403 if "not authorized" in msg.lower() else 404
+        return error(msg, status_code)
+
+
+async def update_my_campaign(
+    campaign_id: str,
+    body: CampaignUpdateRequest,
+    current_user=Depends(require_founder),
+):
+    try:
+        payload = body.model_dump(exclude_unset=True)
+        updated = await campaign_service.update_founder_campaign(
+            campaign_id, str(current_user["_id"]), payload
+        )
+        msg = (
+            "Non-critical fields updated; critical financial changes submitted for admin review."
+            if updated.get("has_pending_revision")
+            else "Campaign updated successfully."
+        )
+        return success(updated, msg)
+    except ValueError as e:
+        msg = str(e)
+        status_code = (
+            403
+            if "not authorized" in msg.lower()
+            else (404 if "not found" in msg.lower() else 400)
+        )
+        return error(msg, status_code)
 
 
 async def close_campaign(
@@ -72,7 +120,9 @@ async def close_campaign(
         )
         return success(campaign, "Campaign closed")
     except ValueError as e:
-        return error(str(e))
+        msg = str(e)
+        status_code = 403 if "not authorized" in msg.lower() else 400
+        return error(msg, status_code)
 
 
 async def get_my_commitments(current_user=Depends(require_founder)):
@@ -80,3 +130,57 @@ async def get_my_commitments(current_user=Depends(require_founder)):
         str(current_user["_id"])
     )
     return success(commitments)
+
+
+async def get_my_outgoing_investments(current_user=Depends(require_founder)):
+    investments = await founder_service.get_outgoing_investments_by_user(
+        str(current_user["_id"])
+    )
+    return success(investments)
+
+
+async def get_campaign_aif_preview(
+    campaign_id: str,
+    existing_shares: int | None = Query(default=None, gt=0),
+    pre_money_valuation: float | None = Query(default=None, gt=0),
+    current_user=Depends(require_founder),
+):
+    try:
+        preview = await aif_service.get_campaign_aif_preview(
+            campaign_id,
+            str(current_user["_id"]),
+            existing_shares_override=existing_shares,
+            pre_money_override=pre_money_valuation,
+        )
+        return success(preview)
+    except ValueError as e:
+        msg = str(e)
+        status_code = (
+            403
+            if "not authorized" in msg.lower()
+            else (404 if "not found" in msg.lower() else 400)
+        )
+        return error(msg, status_code)
+
+
+async def allocate_campaign_shares(
+    campaign_id: str,
+    body: AifAllocationRequest | None = Body(default=None),
+    current_user=Depends(require_founder),
+):
+    try:
+        result = await aif_service.execute_campaign_aif_allocation(
+            campaign_id,
+            str(current_user["_id"]),
+            existing_shares_override=body.existing_shares if body else None,
+            pre_money_override=body.pre_money_valuation if body else None,
+        )
+        return success(result, "Shares allocated successfully", 201)
+    except ValueError as e:
+        msg = str(e)
+        status_code = (
+            403
+            if "not authorized" in msg.lower()
+            else (404 if "not found" in msg.lower() else 400)
+        )
+        return error(msg, status_code)

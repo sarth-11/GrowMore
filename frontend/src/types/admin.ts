@@ -102,24 +102,109 @@ export interface AdminStartupRecord {
   created_at: string;
 }
 
-export type AdminCampaignStatus = "Draft" | "Active" | "Closed";
+export type AdminCampaignStatus =
+  | "Draft"
+  | "Active"
+  | "Closed"
+  | "Allocated"
+  | "Cancelled"
+  | string;
 
 export interface AdminCampaignRecord {
   _id: string;
+  campaign_id?: string;
   startup_id: string;
   startup_name: string;
+  company_name?: string;
+  founder_name?: string;
   sector: string;
+  industry?: string;
   title: string;
   description: string;
   funding_goal: number;
+  funding_target?: number;
   amount_raised: number;
   equity_offered: number;
+  pre_money_valuation?: number;
+  post_money_valuation?: number;
   minimum_investment: number;
+  maximum_investment?: number;
   investors_count: number;
   status: AdminCampaignStatus;
+  verification_status?: string;
+  review_reason?: string | null;
+  has_pending_revision?: boolean;
+  revision_status?: string | null;
   start_date: string;
   end_date: string;
+  submission_date?: string;
   created_at: string;
+}
+
+export interface AdminCampaignDetail {
+  campaign_id: string;
+  title: string;
+  status: string;
+  verification_status: string;
+  review_reason?: string | null;
+  has_pending_revision?: boolean;
+  revision_status?: string | null;
+  revision_review_reason?: string | null;
+  pending_revision?: {
+    revision_id: string;
+    founder_id: string;
+    status: string;
+    has_existing_commitments?: boolean;
+    submitted_at: string;
+    changes: Record<string, { previous: unknown; proposed: unknown }>;
+  } | null;
+  submission_date: string;
+  company_information: {
+    startup_id: string;
+    legal_name: string;
+    brand_name: string;
+    cin: string;
+    company_type: string;
+    industry: string;
+    description: string;
+    headquarters: string;
+    founder_name: string;
+    founder_email: string;
+    website: string;
+  };
+  business_information: {
+    problem_statement: string;
+    proposed_solution: string;
+    products_and_services: string;
+    business_model: string;
+    target_audience: string;
+    market_opportunity: string;
+    competitive_advantage: string;
+  };
+  fundraising_information: {
+    funding_target: number;
+    amount_raised: number;
+    equity_offered: number;
+    pre_money_valuation: number;
+    post_money_valuation: number;
+    minimum_investment: number;
+    maximum_investment: number;
+    deadline: string;
+    use_of_funds: string;
+  };
+  supporting_documents: {
+    legacy_pitch_deck_url: string;
+    documents: {
+      document_id: string;
+      document_name: string;
+      document_type: string;
+      document_category: string;
+      verification_status: string;
+      visibility: string;
+      upload_date: string;
+    }[];
+  };
+  audit_history: RecentAdminActivity[];
 }
 
 export interface AdminInvestmentRecord {

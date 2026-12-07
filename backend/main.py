@@ -13,6 +13,7 @@ from routes.v1.campaign_routes import router as campaign_router
 from routes.v1.kyc_routes import router as kyc_router
 from routes.v1.admin_routes import router as admin_auth_router
 from routes.v1.admin import router as admin_router
+from routes.v1.document_routes import router as document_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -49,6 +50,7 @@ app.include_router(campaign_router, prefix=API_PREFIX)
 app.include_router(kyc_router, prefix=API_PREFIX)
 app.include_router(admin_auth_router, prefix=API_PREFIX)
 app.include_router(admin_router, prefix=API_PREFIX)
+app.include_router(document_router, prefix=API_PREFIX)
 
 @app.get("/health", tags=["Health"])
 async def health():

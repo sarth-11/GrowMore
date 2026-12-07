@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal, Optional
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
@@ -5,13 +6,17 @@ from pydantic import BaseModel, Field
 from middleware.auth_middleware import require_admin
 from services.admin_service import (
     DatabaseOperationError,
+    edit_campaign_as_admin,
     get_admin_overview,
+    get_campaign_detail_for_admin,
     get_dashboard_summary,
     get_recent_activities,
     list_users,
     update_user_status,
     list_startups,
     list_campaigns,
+    review_campaign,
+    review_campaign_revision,
     update_campaign_status,
     list_investments,
     list_mock_aif,
@@ -36,6 +41,22 @@ class UpdateUserStatusRequest(BaseModel):
 
 class UpdateCampaignStatusRequest(BaseModel):
     status: Literal["Draft", "Active", "Closed"]
+
+
+class ReviewCampaignRequest(BaseModel):
+    decision: Literal["approve", "reject", "request_corrections"]
+    reason: Optional[str] = Field(default=None, max_length=1000)
+
+
+class AdminEditCampaignRequest(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    funding_goal: Optional[float] = Field(default=None, gt=0)
+    minimum_investment: Optional[float] = Field(default=None, gt=0)
+    maximum_investment: Optional[float] = Field(default=None, gt=0)
+    equity_offered: Optional[float] = Field(default=None, gt=0, le=49.0)
+    end_date: Optional[datetime] = None
+    reason: str = Field(min_length=3, max_length=500)
 
 
 class RejectKYCRequest(BaseModel):
@@ -137,6 +158,82 @@ async def admin_list_campaigns(
 ):
     result = await list_campaigns(search=search, status=status, page=page, limit=limit)
     return success(result, "Campaigns retrieved successfully")
+
+
+@router.get("/campaigns/{campaign_id}")
+async def admin_get_campaign_detail(
+    campaign_id: str,
+    admin=Depends(require_admin),
+):
+    try:
+        result = await get_campaign_detail_for_admin(campaign_id)
+        return success(result, "Campaign details retrieved successfully")
+    except ValueError as exc:
+        status_code = 404 if "not found" in str(exc).lower() else 400
+        return error(str(exc), status_code=status_code)
+
+
+@router.post("/campaigns/{campaign_id}/review")
+async def admin_review_campaign(
+    campaign_id: str,
+    body: ReviewCampaignRequest,
+    admin=Depends(require_admin),
+):
+    try:
+        result = await review_campaign(
+            campaign_id=campaign_id,
+            decision=body.decision,
+            reason=body.reason,
+            admin_user=admin,
+        )
+        return success(result, "Campaign review recorded successfully")
+    except ValueError as exc:
+        status_code = 404 if "not found" in str(exc).lower() else 400
+        return error(str(exc), status_code=status_code)
+
+
+class ReviewCampaignRevisionRequest(BaseModel):
+    decision: Literal["approve", "reject"]
+    reason: Optional[str] = Field(default=None, max_length=1000)
+
+
+@router.post("/campaigns/{campaign_id}/revision/review")
+async def admin_review_campaign_revision(
+    campaign_id: str,
+    body: ReviewCampaignRevisionRequest,
+    admin=Depends(require_admin),
+):
+    try:
+        result = await review_campaign_revision(
+            campaign_id=campaign_id,
+            decision=body.decision,
+            reason=body.reason,
+            admin_user=admin,
+        )
+        return success(result, f"Campaign revision {body.decision}d successfully")
+    except ValueError as exc:
+        status_code = 404 if "not found" in str(exc).lower() else 400
+        return error(str(exc), status_code=status_code)
+
+
+@router.patch("/campaigns/{campaign_id}/edit")
+async def admin_edit_campaign(
+    campaign_id: str,
+    body: AdminEditCampaignRequest,
+    admin=Depends(require_admin),
+):
+    try:
+        updates = body.model_dump(exclude={"reason"}, exclude_none=True)
+        result = await edit_campaign_as_admin(
+            campaign_id=campaign_id,
+            updates=updates,
+            reason=body.reason,
+            admin_user=admin,
+        )
+        return success(result, "Campaign updated with audit log")
+    except ValueError as exc:
+        status_code = 404 if "not found" in str(exc).lower() else 400
+        return error(str(exc), status_code=status_code)
 
 
 @router.patch("/campaigns/{campaign_id}/status")
